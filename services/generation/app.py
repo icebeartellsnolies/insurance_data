@@ -1,3 +1,4 @@
+import logging
 import time
 from contextlib import asynccontextmanager
 
@@ -8,10 +9,11 @@ from pydantic import BaseModel, Field
 from common.config import env_float
 from common.logs import log
 from common.web import create_app, elapsed_ms
+from services.generation.citations import clean_citations
 from services.generation.llm import MODEL, LLMError, call_llm
 from services.generation.prompt import (ABSTAIN_ANSWER, build_messages,
                                         has_enough_evidence, is_abstention,
-                                        normalise_citations, to_source)
+                                        to_source)
 
 MIN_SCORE = env_float("MIN_SCORE", 0.55)
 
@@ -56,6 +58,11 @@ def generate(body: GenerateRequest, request: Request) -> dict:
     answer, usage = ask_llm(request.app.state.http, body)
     if is_abstention(answer):
         return abstain("llm_found_no_answer", usage)
-    return {"answer": normalise_citations(answer), "abstained": False,
-            "sources": [to_source(c) for c in body.chunks],
+    cleaned = clean_citations(answer, body.chunks)
+    if cleaned.dropped:
+        log("citations_dropped", logging.WARNING, citations=cleaned.dropped)
+    if not cleaned.cited:
+        log("answer_without_citations", logging.WARNING)
+    return {"answer": cleaned.answer, "abstained": False,
+            "sources": [to_source(c) for c in cleaned.sources],
             "usage": usage, "model": MODEL}

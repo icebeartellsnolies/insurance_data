@@ -5,9 +5,13 @@ ABSTAIN_ANSWER = "I don't have enough information"
 SYSTEM_PROMPT = f"""You answer questions about insurance policy wordings.
 Rules:
 1. Use only the context passages. Never use outside knowledge.
-2. After each claim, cite its source as [document title, page N], copying the full
-   document title and the page from the passage header in square brackets.
+2. Put a citation right after each sentence or bullet it supports, in the form
+   [document title, page N], copying the full document title and the page from the
+   passage header. Cite only pages that appear in a passage header.
    Never cite passage numbers or section names.
+   For several sources use separate brackets: [Title A, page 2] [Title B, pages 5-6].
+   Never put quoted text or anything else in square brackets.
+   Do not add a separate Sources or References list at the end.
 3. If the context does not answer the question, reply with exactly:
    {ABSTAIN_ANSWER}
 4. Mention conditions and exclusions that limit the answer.
@@ -46,11 +50,6 @@ def has_enough_evidence(chunks: list[dict], min_score: float) -> bool:
 def is_abstention(answer: str) -> bool:
     normalised = answer.replace("’", "'").strip(" \"*\n").lower()
     return normalised.startswith(ABSTAIN_ANSWER.lower())
-
-
-def normalise_citations(answer: str) -> str:
-    """Models sometimes use full-width brackets; the rest of the pipeline expects []."""
-    return answer.replace("【", "[").replace("】", "]")
 
 
 def to_source(chunk: dict) -> dict:

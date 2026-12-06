@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from services.generation import llm, prompt
+from services.generation import llm
 
 
 def make_client(statuses, headers=None):
@@ -91,8 +91,3 @@ def test_missing_key_fails_fast(monkeypatch):
     assert caught.value.status == 503
     assert not calls
 
-
-def test_full_width_brackets_become_square():
-    text = "Covered 【Home Policy, page 3】 and excluded 【Home Policy, page 9】."
-    assert prompt.normalise_citations(text) == (
-        "Covered [Home Policy, page 3] and excluded [Home Policy, page 9].")
