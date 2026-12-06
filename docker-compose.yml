@@ -1,0 +1,79 @@
+# Start everything:  docker compose up --build -d
+# Settings come from .env (copy .env.example); every value has a default except the API key.
+
+x-pipeline: &pipeline
+  CHUNK_TOKENS: ${CHUNK_TOKENS:-512}
+  CHUNK_OVERLAP_PERCENT: ${CHUNK_OVERLAP_PERCENT:-10}
+  QDRANT_URL: http://qdrant:6333
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    <<: *service
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  embedding:
+    build: {context: ., dockerfile: services/embedding/Dockerfile}
+    <<: *service
+    environment:
+      EMBED_THREADS: ${EMBED_THREADS:-4}
+      EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-4}
+
+  retrieval:
+    build: {context: ., dockerfile: services/retrieval/Dockerfile}
+    <<: *service
+    environment:
+      <<: *pipeline
+      EMBEDDING_URL: http://embedding:8000
+      TOP_K: ${TOP_K:-10}
+      ROUTE_BY_POLICY: ${ROUTE_BY_POLICY:-true}
+    depends_on:
+      qdrant: {condition: service_healthy}
+      embedding: {condition: service_healthy}
+
+  generation:
+    build: {context: ., dockerfile: services/generation/Dockerfile}
+    <<: *service
+    environment:
+      # Only this service sees the key.
+      GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY in .env}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-120b}
+      # No colon: an empty value stays empty (needed for models without reasoning).
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT-low}
+      MIN_SCORE: ${MIN_SCORE:-0.55}
+
+  ingestion:
+    build: {context: ., dockerfile: services/ingestion/Dockerfile}
+    <<: *service
+    environment:
+      <<: *pipeline
+      EMBEDDING_URL: http://embedding:8000
+    depends_on:
+      qdrant: {condition: service_healthy}
+      embedding: {condition: service_healthy}
+
+  gateway:
+    build: {context: ., dockerfile: services/gateway/Dockerfile}
+    <<: *service
+    environment:
+      RETRIEVAL_URL: http://retrieval:8000
+      GENERATION_URL: http://generation:8000
+      INGESTION_URL: http://ingestion:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      retrieval: {condition: service_healthy}
+      generation: {condition: service_healthy}
+
+volumes:
+  qdrant_data:
