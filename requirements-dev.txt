@@ -1,0 +1,4 @@
+-r services/embedding/requirements.txt
+-r services/ingestion/requirements.txt
+-r services/retrieval/requirements.txt
+pytest==9.2.0
