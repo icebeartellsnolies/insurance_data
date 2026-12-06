@@ -18,6 +18,9 @@ CHUNK_TOKENS = env_int("CHUNK_TOKENS", 512)
 CHUNK_OVERLAP_PERCENT = env_int("CHUNK_OVERLAP_PERCENT", 10)
 EMBEDDING_MODEL = env_str("EMBEDDING_MODEL", "nomic-ai/nomic-embed-text-v1.5")
 QDRANT_URL = env_str("QDRANT_URL", "http://qdrant:6333")
+REDIS_URL = env_str("REDIS_URL", "redis://redis:6379/0")
+UPLOAD_DIR = env_str("UPLOAD_DIR", "/uploads")
+JOB_TIMEOUT_SECONDS = env_int("JOB_TIMEOUT_SECONDS", 900)
 
 
 def collection_name() -> str:
