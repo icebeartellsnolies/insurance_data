@@ -80,8 +80,12 @@ passages with title, page and score), `top_score`, `timings_ms`, `usage` and
   `LLM_MAX_ATTEMPTS` times (default 3) with exponential backoff, honouring
   `Retry-After`, inside `LLM_TOTAL_BUDGET_SECONDS` (default 45). If it still
   fails the caller gets a 503 with a clear message.
-- **Citations:** answers cite `[document title, page N]`. Full-width brackets
-  from the model are converted to `[]`.
+- **Citations:** answers cite `[document title, page N]`. After the model replies,
+  the generation service tidies the citations: full-width brackets and non-breaking
+  hyphens become plain ones, section names are removed, combined citations are split,
+  and a missing space before a bracket is added. A citation to a document or page that
+  was not retrieved is removed and logged (`citations_dropped`). `sources` in the
+  response lists only the chunks the answer cites (all retrieved chunks if it cites none).
 
 ## Configuration
 
