@@ -45,6 +45,15 @@ def ensure_collection(qdrant: QdrantClient, name: str, vector_size: int) -> None
     )
 
 
+def is_indexed(qdrant: QdrantClient, collection: str, doc_id: str) -> bool:
+    """True if Qdrant holds at least one chunk of this document."""
+    if not qdrant.collection_exists(collection):
+        return False
+    same_document = models.Filter(must=[
+        models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))])
+    return qdrant.count(collection, count_filter=same_document, exact=True).count > 0
+
+
 def build_points(doc_id: str, title: str, chunks: list[Chunk],
                  vectors: list[list[float]]) -> list[models.PointStruct]:
     return [
