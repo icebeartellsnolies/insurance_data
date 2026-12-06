@@ -1,0 +1,65 @@
+"""FastAPI app factory and service-to-service calls."""
+import time
+import uuid
+
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+
+from common.logs import log, request_id_var, setup_logging
+
+REQUEST_ID_HEADER = "X-Request-ID"
+
+
+def elapsed_ms(started: float) -> float:
+    return round((time.perf_counter() - started) * 1000, 1)
+
+
+async def track_request(request: Request, call_next):
+    """Give every request an ID and log how long it took."""
+    request_id = request.headers.get(REQUEST_ID_HEADER, "")[:64] or uuid.uuid4().hex
+    token = request_id_var.set(request_id)
+    started = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        response.headers[REQUEST_ID_HEADER] = request_id
+        return response
+    finally:
+        if request.url.path != "/health":
+            log("request", path=request.url.path, status=status,
+                duration_ms=elapsed_ms(started))
+        request_id_var.reset(token)
+
+
+def healthy() -> dict:
+    return {"status": "ok"}
+
+
+def create_app(service: str, lifespan=None, health=healthy) -> FastAPI:
+    setup_logging(service)
+    app = FastAPI(title=service, lifespan=lifespan)
+    app.middleware("http")(track_request)
+    app.get("/health")(health)
+    return app
+
+
+def error_detail(response: httpx.Response) -> str:
+    try:
+        return str(response.json()["detail"])
+    except (ValueError, KeyError, TypeError):
+        return response.text[:200]
+
+
+def post_service(client: httpx.Client, url: str, **kwargs) -> dict:
+    """POST to another service, forwarding the request ID."""
+    headers = {REQUEST_ID_HEADER: request_id_var.get()}
+    try:
+        response = client.post(url, headers=headers, **kwargs)
+    except httpx.TimeoutException as exc:
+        raise HTTPException(504, f"Timeout calling {url}") from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(503, f"Cannot reach {url}") from exc
+    if response.is_error:
+        raise HTTPException(response.status_code, error_detail(response))
+    return response.json()
