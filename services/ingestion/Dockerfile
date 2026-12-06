@@ -26,7 +26,9 @@ RUN \
         echo "attempt $attempt failed, retrying"; sleep 3; \
     done; exit 1
 RUN chmod -R a+rX /opt
-RUN useradd --system --no-create-home app
+RUN useradd --system --no-create-home app \
+    && mkdir /uploads \
+    && chown app /uploads
 USER app
 
 EXPOSE 8000
