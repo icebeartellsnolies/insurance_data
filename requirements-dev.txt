@@ -2,3 +2,4 @@
 -r services/ingestion/requirements.txt
 -r services/retrieval/requirements.txt
 pytest==9.2.0
+fakeredis==2.41.0
