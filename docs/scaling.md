@@ -94,8 +94,22 @@ A new PDF (Home and Domestic Air Travel policies, 33 pages, 14 OCR'd) was upload
 
 The query didn't wait for the ingestion to finish, which satisfies the online-availability requirement in section 5.1.
 
-### 3.5 Not done in Phase 3
+### 3.5 Frozen replica, before and after the retry
+
+`docker pause` froze `insurance_data-embedding-2` (it stays running but stops responding). Six questions were sent with the Bitcoin question, which is refused before the LLM is called, so the Groq rate limit isn't involved. `docker unpause` restored the replica afterwards.
+
+| Version | Results (questions 1 to 6) |
+| --- | --- |
+| No retry on the embedding call | 504, 504, 504, 200, 504, 504 (2 of 6 answered) |
+| Retrieval retries the embedding call once, with a 10 s client timeout | 504, 200, 200, 200, 200, 200 (5 of 6 answered) |
+
+The change is in `common/web.py` (`call_service` takes `retries`, only for calls that are safe to repeat), `services/retrieval/search.py` (one retry for `/embed`), and `services/retrieval/app.py` (client timeout 30 s to 10 s, so two attempts still finish before the gateway's 60 s timeout). Unit tests for the retry are in `tests/test_web_retry.py`; the suite passes (66 tests).
+
+**Still open:** one question in six still fails. Docker's DNS doesn't guarantee that the retry goes to a different replica, so both attempts can reach the frozen one. A stronger fix would be health-aware load balancing for the embedding service, or a second retry. Document this as a limitation.
+
+Also: a partial `docker compose up -d <service>` without the `--scale` flags reset the embedding service to one replica and removed `embedding-2`. Always repeat the full scale command.
+
+### 3.6 Not done in Phase 3
 
 - **Qdrant 3-node cluster:** not built. The single Qdrant node is still in use. The sharding and replication settings are not applied to the collection. This needs to be stated in the report as a limitation.
-- **Health checks and timeouts review in `common/web.py`:** not reviewed yet.
 - **Limits under query load:** tested in Phase 7, not here.
