@@ -26,7 +26,9 @@ class RetrieveRequest(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.qdrant = QdrantClient(url=config.QDRANT_URL, timeout=10)
-    app.state.http = httpx.Client(timeout=30)
+    # Short timeout: a query embedding takes well under a second, and two attempts must
+    # finish before the gateway's own 60-second timeout.
+    app.state.http = httpx.Client(timeout=10)
     yield
     app.state.http.close()
     app.state.qdrant.close()
