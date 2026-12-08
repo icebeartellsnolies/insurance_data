@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from common.config import env_str
 from common.logs import request_id_var
-from common.web import create_app, elapsed_ms, post_service
+from common.web import create_app, elapsed_ms, get_service, post_service
 
 RETRIEVAL_URL = env_str("RETRIEVAL_URL", "http://retrieval:8000")
 GENERATION_URL = env_str("GENERATION_URL", "http://generation:8000")
@@ -70,4 +70,9 @@ def upload_document(request: Request, file: UploadFile = File(...),
                     title: str = Form("")) -> dict:
     files = {"file": (file.filename, file.file.read(), "application/pdf")}
     return post_service(request.app.state.http, f"{INGESTION_URL}/documents",
-                        files=files, data={"title": title}, timeout=900)
+                        files=files, data={"title": title})
+
+
+@app.get("/documents/{job_id}")
+def document_status(job_id: str, request: Request) -> dict:
+    return get_service(request.app.state.http, f"{INGESTION_URL}/documents/{job_id}")

@@ -52,15 +52,47 @@ services:
       LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT-low}
       MIN_SCORE: ${MIN_SCORE:-0.55}
 
+  redis:
+    image: redis:7-alpine
+    <<: *service
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
   ingestion:
     build: {context: ., dockerfile: services/ingestion/Dockerfile}
     <<: *service
-    environment:
+    environment: &ingestion-env
       <<: *pipeline
       EMBEDDING_URL: http://embedding:8000
-    depends_on:
+      REDIS_URL: redis://redis:6379/0
+      UPLOAD_DIR: /uploads
+      JOB_TIMEOUT_SECONDS: ${JOB_TIMEOUT_SECONDS:-900}
+    volumes:
+      - uploads:/uploads
+    depends_on: &ingestion-depends
       qdrant: {condition: service_healthy}
       embedding: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  # Same image and settings as ingestion, but it runs the queue worker instead of the API.
+  ingestion-worker:
+    build: {context: ., dockerfile: services/ingestion/Dockerfile}
+    <<: *service
+    command: ["python", "-m", "services.ingestion.worker"]
+    environment: *ingestion-env
+    volumes:
+      - uploads:/uploads
+    depends_on: *ingestion-depends
+    deploy:
+      replicas: 2
+    healthcheck:
+      disable: true  # the image's check calls port 8000, which workers do not serve
 
   gateway:
     build: {context: ., dockerfile: services/gateway/Dockerfile}
@@ -77,3 +109,5 @@ services:
 
 volumes:
   qdrant_data:
+  redis_data:
+  uploads:

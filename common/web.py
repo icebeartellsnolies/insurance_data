@@ -51,11 +51,11 @@ def error_detail(response: httpx.Response) -> str:
         return response.text[:200]
 
 
-def post_service(client: httpx.Client, url: str, **kwargs) -> dict:
-    """POST to another service, forwarding the request ID."""
+def call_service(client: httpx.Client, method: str, url: str, **kwargs) -> dict:
+    """Call another service, forwarding the request ID."""
     headers = {REQUEST_ID_HEADER: request_id_var.get()}
     try:
-        response = client.post(url, headers=headers, **kwargs)
+        response = client.request(method, url, headers=headers, **kwargs)
     except httpx.TimeoutException as exc:
         raise HTTPException(504, f"Timeout calling {url}") from exc
     except httpx.HTTPError as exc:
@@ -63,3 +63,11 @@ def post_service(client: httpx.Client, url: str, **kwargs) -> dict:
     if response.is_error:
         raise HTTPException(response.status_code, error_detail(response))
     return response.json()
+
+
+def post_service(client: httpx.Client, url: str, **kwargs) -> dict:
+    return call_service(client, "POST", url, **kwargs)
+
+
+def get_service(client: httpx.Client, url: str, **kwargs) -> dict:
+    return call_service(client, "GET", url, **kwargs)
