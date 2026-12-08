@@ -14,6 +14,11 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.20.0
     <<: *service
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1g
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:
@@ -25,6 +30,11 @@ services:
   embedding:
     build: {context: ., dockerfile: services/embedding/Dockerfile}
     <<: *service
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 2g
     environment:
       EMBED_THREADS: ${EMBED_THREADS:-4}
       EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-4}
@@ -32,6 +42,11 @@ services:
   retrieval:
     build: {context: ., dockerfile: services/retrieval/Dockerfile}
     <<: *service
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512m
     environment:
       <<: *pipeline
       EMBEDDING_URL: http://embedding:8000
@@ -44,6 +59,11 @@ services:
   generation:
     build: {context: ., dockerfile: services/generation/Dockerfile}
     <<: *service
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512m
     environment:
       # Only this service sees the key.
       GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY in .env}
@@ -55,6 +75,11 @@ services:
   redis:
     image: redis:7-alpine
     <<: *service
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
@@ -67,6 +92,11 @@ services:
   ingestion:
     build: {context: ., dockerfile: services/ingestion/Dockerfile}
     <<: *service
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512m
     environment: &ingestion-env
       <<: *pipeline
       EMBEDDING_URL: http://embedding:8000
@@ -91,12 +121,21 @@ services:
     depends_on: *ingestion-depends
     deploy:
       replicas: 2
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1g
     healthcheck:
       disable: true  # the image's check calls port 8000, which workers do not serve
 
   gateway:
     build: {context: ., dockerfile: services/gateway/Dockerfile}
     <<: *service
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
     environment:
       RETRIEVAL_URL: http://retrieval:8000
       GENERATION_URL: http://generation:8000
