@@ -51,15 +51,29 @@ def error_detail(response: httpx.Response) -> str:
         return response.text[:200]
 
 
-def call_service(client: httpx.Client, method: str, url: str, **kwargs) -> dict:
-    """Call another service, forwarding the request ID."""
+RETRY_BACKOFF_SECONDS = 0.5
+
+
+def call_service(client: httpx.Client, method: str, url: str, *,
+                 retries: int = 0, **kwargs) -> dict:
+    """Call another service, forwarding the request ID.
+
+    `retries` extra attempts are made after a timeout or connection error, with a
+    short backoff. Only pass retries > 0 for calls that are safe to repeat.
+    """
     headers = {REQUEST_ID_HEADER: request_id_var.get()}
-    try:
-        response = client.request(method, url, headers=headers, **kwargs)
-    except httpx.TimeoutException as exc:
-        raise HTTPException(504, f"Timeout calling {url}") from exc
-    except httpx.HTTPError as exc:
-        raise HTTPException(503, f"Cannot reach {url}") from exc
+    for attempt in range(retries + 1):
+        last = attempt == retries
+        try:
+            response = client.request(method, url, headers=headers, **kwargs)
+            break
+        except httpx.TimeoutException as exc:
+            if last:
+                raise HTTPException(504, f"Timeout calling {url}") from exc
+        except httpx.HTTPError as exc:
+            if last:
+                raise HTTPException(503, f"Cannot reach {url}") from exc
+        time.sleep(RETRY_BACKOFF_SECONDS * 2 ** attempt)
     if response.is_error:
         raise HTTPException(response.status_code, error_detail(response))
     return response.json()

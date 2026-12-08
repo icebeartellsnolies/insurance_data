@@ -10,7 +10,8 @@ from common.web import post_service
 
 def embed_query(http: httpx.Client, url: str, question: str) -> list[float]:
     body = {"texts": [question], "kind": "query"}
-    return post_service(http, f"{url}/embed", json=body)["vectors"][0]
+    # Embedding a question is safe to repeat, so one retry can reach a healthy replica.
+    return post_service(http, f"{url}/embed", json=body, retries=1)["vectors"][0]
 
 
 def title_filter(title: str) -> models.Filter:
