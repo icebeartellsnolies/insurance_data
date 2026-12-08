@@ -58,3 +58,44 @@ Rule used: memory = peak × 1.5, rounded up to a sensible size; CPUs = at least 
 - The embedding peak is about 4 cores. With a 4.0 limit it can use up to four full cores, so two embedding replicas in Phase 3 would share the laptop's 12 cores.
 - The limits were chosen from one measurement, not tested against larger PDFs. A bigger document could push the worker memory above 1 GiB. Watch `OOMKilled` during the load tests.
 - The worker showed 497 MiB while idle. That is the Python and dependency baseline, not a leak, and is covered by the 1 GiB limit.
+
+## 3. Phase 3 demonstrations
+
+Setup: Traefik (`traefik:v3.6`) publishes port 8080 and routes to the gateway by Docker labels. Replicas were started with:
+
+```
+docker compose up -d --scale gateway=2 --scale retrieval=2 --scale embedding=2 --scale generation=2
+```
+
+### 3.1 Load balancing across gateway replicas
+
+Ten questions were sent to `http://localhost:8080/query`. `docker compose logs gateway --since 15m` shows the requests split between the replicas:
+
+- `gateway-1`: 5 requests, all `200 OK`
+- `gateway-2`: 5 requests, all `200 OK`
+
+All requests came from the same internal address (`172.18.0.9`), which is the proxy in front of the gateways, most likely Traefik. The split comes from the proxy, not from the client. Confirm the address with `docker inspect insurance_data-traefik-1` before relying on this wording.
+
+### 3.2 Gateway replica failure
+
+`insurance_data-gateway-2` was stopped (`docker stop`), then one question was sent. It was answered (`abstained=False`) through `gateway-1`. The replica was restarted with `docker start` and came back `healthy`.
+
+### 3.3 Embedding replica failure
+
+`insurance_data-embedding-2` was stopped, then one question was sent. It was answered (`abstained=False`, top score 0.7825). The replica was restarted and came back `healthy`.
+
+### 3.4 Query during ingestion
+
+A new PDF (Home and Domestic Air Travel policies, 33 pages, 14 OCR'd) was uploaded, and a question was sent immediately:
+
+- Upload: `queued`, job `1ba18aa4…d860c`
+- Query during processing: answered in 77.8 ms (`abstained=True`, expected for the Bitcoin question)
+- Job final status: `done`, 34 chunks
+
+The query didn't wait for the ingestion to finish, which satisfies the online-availability requirement in section 5.1.
+
+### 3.5 Not done in Phase 3
+
+- **Qdrant 3-node cluster:** not built. The single Qdrant node is still in use. The sharding and replication settings are not applied to the collection. This needs to be stated in the report as a limitation.
+- **Health checks and timeouts review in `common/web.py`:** not reviewed yet.
+- **Limits under query load:** tested in Phase 7, not here.
