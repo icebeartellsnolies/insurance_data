@@ -128,6 +128,24 @@ services:
     healthcheck:
       disable: true  # the image's check calls port 8000, which workers do not serve
 
+  # Load balancer: every request to localhost:8080 goes to a gateway replica.
+  traefik:
+    image: traefik:v3.6
+    <<: *service
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    ports:
+      - "8080:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128m
+
   gateway:
     build: {context: ., dockerfile: services/gateway/Dockerfile}
     <<: *service
@@ -140,8 +158,11 @@ services:
       RETRIEVAL_URL: http://retrieval:8000
       GENERATION_URL: http://generation:8000
       INGESTION_URL: http://ingestion:8000
-    ports:
-      - "8080:8000"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.gateway.entrypoints=web
+      - traefik.http.routers.gateway.rule=PathPrefix(`/`)
+      - traefik.http.services.gateway.loadbalancer.server.port=8000
     depends_on:
       retrieval: {condition: service_healthy}
       generation: {condition: service_healthy}
