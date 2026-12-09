@@ -4,10 +4,20 @@ import uuid
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from common.logs import log, request_id_var, setup_logging
 
 REQUEST_ID_HEADER = "X-Request-ID"
+
+REQUESTS = Counter("http_requests_total", "HTTP requests handled",
+                   ["service", "route", "method", "status"])
+LATENCY = Histogram("http_request_duration_seconds", "HTTP request latency in seconds",
+                    ["service", "route"])
+STAGE_SECONDS = Histogram("stage_duration_seconds", "Time spent in each pipeline stage",
+                          ["stage"])
+SERVICE_NAME = ""
 
 
 def elapsed_ms(started: float) -> float:
@@ -26,9 +36,15 @@ async def track_request(request: Request, call_next):
         response.headers[REQUEST_ID_HEADER] = request_id
         return response
     finally:
-        if request.url.path != "/health":
+        elapsed = time.perf_counter() - started
+        # Use the route template (e.g. /query), not the raw path, so labels stay bounded.
+        route_obj = request.scope.get("route")
+        route = getattr(route_obj, "path", "unmatched")
+        if route not in ("/health", "/metrics"):
+            REQUESTS.labels(SERVICE_NAME, route, request.method, str(status)).inc()
+            LATENCY.labels(SERVICE_NAME, route).observe(elapsed)
             log("request", path=request.url.path, status=status,
-                duration_ms=elapsed_ms(started))
+                duration_ms=round(elapsed * 1000, 1))
         request_id_var.reset(token)
 
 
@@ -37,10 +53,17 @@ def healthy() -> dict:
 
 
 def create_app(service: str, lifespan=None, health=healthy) -> FastAPI:
+    global SERVICE_NAME
+    SERVICE_NAME = service
     setup_logging(service)
     app = FastAPI(title=service, lifespan=lifespan)
     app.middleware("http")(track_request)
     app.get("/health")(health)
+
+    @app.get("/metrics")
+    def metrics() -> Response:
+        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
     return app
 
 

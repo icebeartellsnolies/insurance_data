@@ -3,6 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import httpx
+from prometheus_client import Counter
 from qdrant_client import QdrantClient
 from rq import get_current_job
 
@@ -12,6 +13,9 @@ from services.ingestion.chunking import Chunk, chunk_document
 from services.ingestion.indexing import build_points, embed_chunks, store_points
 from services.ingestion.parsing import Page, parse_pdf
 from services.ingestion.tokens import load_tokenizer, make_tokenize
+
+DOCUMENTS_INDEXED = Counter("documents_indexed_total", "Documents indexed successfully")
+CHUNKS_INDEXED = Counter("chunks_indexed_total", "Chunks written to Qdrant")
 
 EMBEDDING_URL = config.env_str("EMBEDDING_URL", "http://embedding:8000")
 
@@ -85,5 +89,7 @@ def index_document(path: Path, doc_id: str, title: str) -> dict:
     summary = {"doc_id": doc_id, "title": title, "pages": len(pages),
                "ocr_pages": sum(page.used_ocr for page in pages),
                "chunks": len(chunks)}
+    DOCUMENTS_INDEXED.inc()
+    CHUNKS_INDEXED.inc(len(chunks))
     log("document_indexed", **summary)
     return summary

@@ -4,11 +4,12 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from prometheus_client import Counter
 from pydantic import BaseModel, Field
 
 from common.config import env_float
 from common.logs import log
-from common.web import create_app, elapsed_ms
+from common.web import STAGE_SECONDS, create_app, elapsed_ms
 from services.generation.citations import clean_citations
 from services.generation.llm import MODEL, LLMError, call_llm
 from services.generation.prompt import (ABSTAIN_ANSWER, build_messages,
@@ -16,6 +17,10 @@ from services.generation.prompt import (ABSTAIN_ANSWER, build_messages,
                                         to_source)
 
 MIN_SCORE = env_float("MIN_SCORE", 0.55)
+LLM_TOKENS = Counter("llm_tokens_total", "Tokens used by LLM calls (Groq-reported)", ["type"])
+LLM_COST = Counter("llm_cost_usd_estimate_total", "Estimated LLM cost in USD (not billed amount)")
+PRICE_INPUT_PER_MTOK = env_float("LLM_PRICE_INPUT_PER_MTOK", 0)
+PRICE_OUTPUT_PER_MTOK = env_float("LLM_PRICE_OUTPUT_PER_MTOK", 0)
 
 
 class GenerateRequest(BaseModel):
@@ -45,9 +50,17 @@ def ask_llm(client: httpx.Client, body: GenerateRequest) -> tuple[str, dict]:
         answer, usage = call_llm(client, build_messages(body.question, body.chunks))
     except LLMError as exc:
         raise HTTPException(exc.status, str(exc)) from exc
-    log("llm_answered", llm_ms=elapsed_ms(started),
-        input_tokens=usage.get("prompt_tokens"),
-        output_tokens=usage.get("completion_tokens"))
+    input_tokens = usage.get("prompt_tokens") or 0
+    output_tokens = usage.get("completion_tokens") or 0
+    llm_seconds = time.perf_counter() - started
+    STAGE_SECONDS.labels("llm").observe(llm_seconds)
+    LLM_TOKENS.labels("input").inc(input_tokens)
+    LLM_TOKENS.labels("output").inc(output_tokens)
+    # Estimate only: prices come from the Groq pricing page via env vars (default 0 = not priced).
+    LLM_COST.inc(input_tokens * PRICE_INPUT_PER_MTOK / 1_000_000
+                 + output_tokens * PRICE_OUTPUT_PER_MTOK / 1_000_000)
+    log("llm_answered", llm_ms=round(llm_seconds * 1000, 1),
+        input_tokens=input_tokens, output_tokens=output_tokens)
     return answer, usage
 
 

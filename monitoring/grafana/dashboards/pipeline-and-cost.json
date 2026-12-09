@@ -1,0 +1,44 @@
+{
+  "uid": "rag-pipeline-cost",
+  "title": "Pipeline stages and LLM cost",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Stage latency P95 (embedding, Qdrant search, LLM)",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(stage_duration_seconds_bucket[5m])))", "legendFormat": "{{stage}}"}]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Token consumption (tokens per minute)",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (type) (rate(llm_tokens_total[5m])) * 60", "legendFormat": "{{type}}"}]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Estimated LLM cost, last hour (USD, estimate)",
+      "description": "Set LLM_PRICE_INPUT_PER_MTOK and LLM_PRICE_OUTPUT_PER_MTOK from the Groq pricing page. Unpriced (0) shows 0.",
+      "gridPos": {"x": 0, "y": 8, "w": 6, "h": 5}, "fieldConfig": {"defaults": {"unit": "currencyUSD", "decimals": 4}, "overrides": []},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "sum(increase(llm_cost_usd_estimate_total[1h]))"}]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Ingestion throughput (documents and chunks per minute)",
+      "gridPos": {"x": 6, "y": 8, "w": 18, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(documents_indexed_total[5m])) * 60", "legendFormat": "documents/min"},
+        {"refId": "B", "expr": "sum(rate(chunks_indexed_total[5m])) * 60", "legendFormat": "chunks/min"}
+      ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Error rate by stage (5xx share)",
+      "gridPos": {"x": 0, "y": 13, "w": 24, "h": 6}, "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (service) (rate(http_requests_total{status=~\"5..\"}[5m])) / sum by (service) (rate(http_requests_total[5m]))", "legendFormat": "{{service}}"}]
+    }
+  ]
+}

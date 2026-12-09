@@ -9,7 +9,7 @@ from qdrant_client import QdrantClient
 
 from common import config
 from common.logs import log
-from common.web import create_app, elapsed_ms
+from common.web import STAGE_SECONDS, create_app, elapsed_ms
 from services.retrieval.routing import titles_for
 from services.retrieval.search import embed_query, search_chunks
 
@@ -51,11 +51,13 @@ def retrieve(body: RetrieveRequest, request: Request) -> dict:
     started = time.perf_counter()
     vector = embed_query(request.app.state.http, EMBEDDING_URL, body.question)
     embedding_ms = elapsed_ms(started)
+    STAGE_SECONDS.labels("embedding").observe(embedding_ms / 1000)
 
     started = time.perf_counter()
     titles = titles_for(body.question) if ROUTE_BY_POLICY else []
     chunks = safe_search(request.app.state.qdrant, vector, body.top_k or TOP_K, titles)
     search_ms = elapsed_ms(started)
+    STAGE_SECONDS.labels("qdrant_search").observe(search_ms / 1000)
 
     log("retrieved", routed_to=titles, doc_ids=[c["doc_id"][:12] for c in chunks],
         scores=[c["score"] for c in chunks],

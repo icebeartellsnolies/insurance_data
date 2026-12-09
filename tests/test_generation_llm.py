@@ -25,6 +25,8 @@ def make_client(statuses, headers=None):
 @pytest.fixture(autouse=True)
 def fast_llm(monkeypatch):
     monkeypatch.setattr(llm, "API_KEY", "test-key")
+    # No rate limit here: these tests check retries, not pacing (see test_llm_limiter.py).
+    monkeypatch.setattr(llm, "LIMITER", llm.RateLimiter(10**9, 10**9, sleep=lambda s: None))
     monkeypatch.setattr(llm, "MAX_ATTEMPTS", 3)
     monkeypatch.setattr(llm, "TOTAL_BUDGET_SECONDS", 45)
     waits = []

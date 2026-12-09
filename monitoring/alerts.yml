@@ -1,0 +1,33 @@
+groups:
+  - name: insurance-rag
+    rules:
+      - alert: HighP95Latency
+        expr: histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m]))) > 5
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "P95 latency above 5 s for {{ $labels.service }}"
+
+      - alert: HighErrorRate
+        expr: |
+          sum by (service) (rate(http_requests_total{status=~"5.."}[5m]))
+            / sum by (service) (rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "More than 5% of requests are failing for {{ $labels.service }}"
+
+      # A stopped replica disappears from DNS, so its target vanishes instead of showing up == 0.
+      # The absent() checks catch a service with no replicas left; up == 0 catches a hung replica.
+      - alert: ServiceDown
+        expr: |
+          (up{job="app"} == 0)
+          or absent(up{job="app", service="gateway"})
+          or absent(up{job="app", service="retrieval"})
+          or absent(up{job="app", service="embedding"})
+          or absent(up{job="app", service="generation"})
+          or absent(up{job="app", service="ingestion"})
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "A service has no healthy replica"

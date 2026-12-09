@@ -1,0 +1,52 @@
+// Collect stdout from every Compose container and send it to Loki.
+
+// Docker API through the read-only socket proxy, not the raw socket.
+discovery.docker "containers" {
+  host = "tcp://docker-socket-proxy:2375"
+}
+
+discovery.relabel "compose" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "tcp://docker-socket-proxy:2375"
+  targets    = discovery.relabel.compose.output
+  labels     = {"job" = "docker"}
+  forward_to = [loki.process.json.receiver]
+}
+
+loki.process "json" {
+  // Services log one JSON object per line. Pull out the level and request_id.
+  stage.json {
+    expressions = {
+      level      = "level",
+      request_id = "request_id",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  // request_id stays inside the JSON line and is searched with `| json | request_id="..."`.
+  // It is not a label, so each request does not create a new stream.
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
