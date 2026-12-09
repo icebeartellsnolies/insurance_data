@@ -1,0 +1,29 @@
+{
+  "all": {
+    "answerable": 40,
+    "answered": 38,
+    "faith": 0.83,
+    "faith_n": 38,
+    "corr": 0.78,
+    "abst_ok": 10,
+    "abst_n": 10
+  },
+  "policy_only": {
+    "answerable": 30,
+    "answered": 28,
+    "faith": 0.82,
+    "faith_n": 28,
+    "corr": 0.77,
+    "abst_ok": 10,
+    "abst_n": 10
+  },
+  "with_test_sources": {
+    "answerable": 10,
+    "answered": 10,
+    "faith": 0.85,
+    "faith_n": 10,
+    "corr": 0.8,
+    "abst_ok": 0,
+    "abst_n": 0
+  }
+}
