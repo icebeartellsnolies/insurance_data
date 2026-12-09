@@ -71,6 +71,8 @@ services:
       # Only this service sees the key.
       GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY in .env}
       LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-120b}
+      # Changed only by the failure test that points the LLM at a dead address.
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.groq.com/openai/v1}
       # No colon: an empty value stays empty (needed for models without reasoning).
       LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT-low}
       MIN_SCORE: ${MIN_SCORE:-0.55}
@@ -145,6 +147,8 @@ services:
       - --providers.docker.endpoint=tcp://docker-socket-proxy:2375
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
+      # Access log, so a failed request (for example a 502) can be traced to a backend.
+      - --accesslog=true
     ports:
       - "8080:80"
     depends_on: [docker-socket-proxy]
