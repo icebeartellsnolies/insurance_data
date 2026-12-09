@@ -1,6 +1,9 @@
 # Start everything:  docker compose up --build -d
 # Settings come from .env (copy .env.example); every value has a default except the API key.
 
+include:
+  - compose.monitoring.yml
+
 x-pipeline: &pipeline
   CHUNK_TOKENS: ${CHUNK_TOKENS:-512}
   CHUNK_OVERLAP_PERCENT: ${CHUNK_OVERLAP_PERCENT:-10}
@@ -71,6 +74,11 @@ services:
       # No colon: an empty value stays empty (needed for models without reasoning).
       LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT-low}
       MIN_SCORE: ${MIN_SCORE:-0.55}
+      # Estimated-cost prices (USD per million tokens) from the Groq pricing page.
+      LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-0}
+      LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-0}
+      LLM_TOKENS_PER_MINUTE: ${LLM_TOKENS_PER_MINUTE:-6000}
+      LLM_REQUESTS_PER_MINUTE: ${LLM_REQUESTS_PER_MINUTE:-30}
 
   redis:
     image: redis:7-alpine
@@ -134,12 +142,12 @@ services:
     <<: *service
     command:
       - --providers.docker=true
+      - --providers.docker.endpoint=tcp://docker-socket-proxy:2375
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
     ports:
       - "8080:80"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [docker-socket-proxy]
     deploy:
       resources:
         limits:

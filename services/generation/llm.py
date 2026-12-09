@@ -1,6 +1,9 @@
 """Call an OpenAI-compatible chat API (Groq)."""
 import logging
+import re
+import threading
 import time
+from collections import deque
 
 import httpx
 
@@ -16,6 +19,55 @@ MAX_ATTEMPTS = env_int("LLM_MAX_ATTEMPTS", 3)
 RETRY_BASE_SECONDS = env_float("LLM_RETRY_BASE_SECONDS", 2)
 RETRY_MAX_SECONDS = env_float("LLM_RETRY_MAX_SECONDS", 15)
 TOTAL_BUDGET_SECONDS = env_float("LLM_TOTAL_BUDGET_SECONDS", 45)  # gateway waits 60
+# Per-process budget, sent before each call. Groq's limits are per API key, so with N
+# generation replicas set each replica to (plan limit / N). Check the limits in the Groq console.
+TOKENS_PER_MINUTE = env_int("LLM_TOKENS_PER_MINUTE", 6000)
+REQUESTS_PER_MINUTE = env_int("LLM_REQUESTS_PER_MINUTE", 30)
+
+
+class RateLimiter:
+    """Sliding 60-second window of tokens and requests. Waits instead of sending over budget."""
+
+    def __init__(self, tokens_per_minute: int, requests_per_minute: int,
+                 clock=time.monotonic, sleep=time.sleep, window: float = 60.0):
+        self.tokens_per_minute = tokens_per_minute
+        self.requests_per_minute = requests_per_minute
+        self.clock = clock
+        self.sleep = sleep
+        self.window = window
+        self._entries: deque[list] = deque()  # [timestamp, tokens], oldest first
+        self._lock = threading.Lock()
+
+    def _prune(self, now: float) -> None:
+        while self._entries and now - self._entries[0][0] >= self.window:
+            self._entries.popleft()
+
+    def acquire(self, estimate: int) -> tuple[list, float]:
+        """Block until the call fits. Return (entry to settle later, seconds waited)."""
+        # A single request larger than the whole budget would wait forever; send it alone.
+        estimate = min(estimate, self.tokens_per_minute)
+        waited = 0.0
+        while True:
+            with self._lock:
+                now = self.clock()
+                self._prune(now)
+                used = sum(tokens for _, tokens in self._entries)
+                if len(self._entries) < self.requests_per_minute and used + estimate <= self.tokens_per_minute:
+                    entry = [now, estimate]
+                    self._entries.append(entry)
+                    return entry, waited
+                # Wait until the oldest entry leaves the window, then check again.
+                wait = max(self._entries[0][0] + self.window - now, 0.05)
+            self.sleep(wait)
+            waited += wait
+
+    def settle(self, entry: list, actual_tokens: int) -> None:
+        """Replace the estimate with the token count Groq reported."""
+        with self._lock:
+            entry[1] = actual_tokens
+
+
+LIMITER = RateLimiter(TOKENS_PER_MINUTE, REQUESTS_PER_MINUTE)
 
 
 class LLMError(Exception):
@@ -47,11 +99,18 @@ def send(client: httpx.Client, payload: dict) -> httpx.Response:
         raise LLMError(502, "The LLM API is unreachable", retryable=True) from exc
 
 
+def redact(text: str) -> str:
+    """Remove the API key from text before it is logged, even if the upstream echoed it."""
+    if API_KEY:
+        text = text.replace(API_KEY, "[redacted]")
+    return re.sub(r"gsk_[A-Za-z0-9_]+", "[redacted]", text)
+
+
 def check(response: httpx.Response) -> None:
     if not response.is_error:
         return
     log("llm_api_error", logging.ERROR, status=response.status_code,
-        body=response.text[:300])
+        body=redact(response.text[:300]))
     if response.status_code == 429:
         raise LLMError(429, "LLM rate limit reached, try again shortly",
                        retryable=True, retry_after=parse_retry_after(response))
@@ -72,9 +131,22 @@ def retry_delay(attempt: int, error: LLMError) -> float:
     return min(wanted, RETRY_MAX_SECONDS)
 
 
+def estimate_tokens(messages: list[dict]) -> int:
+    """Rough prompt size (about 4 characters a token) plus the completion we may get back."""
+    prompt_chars = sum(len(str(m.get("content", ""))) for m in messages)
+    return prompt_chars // 4 + MAX_TOKENS
+
+
 def request_once(client: httpx.Client, messages: list[dict]) -> httpx.Response:
+    entry, waited = LIMITER.acquire(estimate_tokens(messages))
+    if waited:
+        log("llm_throttled", logging.INFO, wait_s=round(waited, 2))
     response = send(client, build_payload(messages))
     check(response)
+    # Keep the estimate if Groq reports no usage; otherwise replace it with the real count.
+    total = response.json().get("usage", {}).get("total_tokens")
+    if total:
+        LIMITER.settle(entry, total)
     return response
 
 
