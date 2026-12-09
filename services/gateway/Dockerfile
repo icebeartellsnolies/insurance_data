@@ -24,4 +24,6 @@ USER app
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
-CMD ["uvicorn", "services.gateway.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Keep idle connections open longer than Traefik's pool, so Traefik never reuses a connection
+# the gateway has already closed (that race produced 502 responses under load).
+CMD ["uvicorn", "services.gateway.app:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "75"]
