@@ -46,7 +46,7 @@ The `uploads` volume holds each file until a worker has indexed it.
    ```
 
    The first build downloads the embedding model and the OCR data into the images, so it
-   takes a while (<BUILD_MINUTES> minutes on the test machine). Later builds use the cache.
+   takes several minutes. Later builds use the cache.
    If the network drops during the build (`SSL record layer failure` or `bad record MAC`),
    run the same command again: finished layers are not rebuilt.
 
@@ -218,10 +218,6 @@ overlap, top-k): [eval/experiments/](eval/experiments/SUMMARY.md). Remove `LLM_M
 from `.env` and recreate the generation service afterwards.
 
 ## Monitoring and logs
-
-**Live Grafana: <LIVE_URL>** (login: `viewer`; the password is in the submission). The address
-comes from a Cloudflare quick tunnel on the author's laptop: it changes when the tunnel
-restarts and works only while the laptop and the stack are running.
 
 Four dashboards, provisioned from files in `monitoring/grafana/dashboards/`:
 
