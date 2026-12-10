@@ -1,6 +1,6 @@
-# Load testing (Phase 7)
+# Load testing
 
-Owner: Naimah (WP10). This page holds the rules every load run must follow.
+This page holds the rules every load run must follow.
 
 ## Constraint: the Groq daily token budget
 
