@@ -11,7 +11,7 @@ from common.config import env_float
 from common.logs import log
 from common.web import STAGE_SECONDS, create_app, elapsed_ms
 from services.generation.citations import clean_citations
-from services.generation.llm import MODEL, LLMError, call_llm
+from services.generation.llm import LLM_MODE, MODEL, LLMError, call_llm
 from services.generation.prompt import (ABSTAIN_ANSWER, build_messages,
                                         has_enough_evidence, is_abstention,
                                         to_source)
@@ -36,6 +36,8 @@ async def lifespan(app: FastAPI):
 
 
 app = create_app("generation", lifespan=lifespan)
+if LLM_MODE == "mock":
+    log("llm_mock_mode", logging.WARNING, note="answers are fake, for load tests only")
 
 
 def abstain(reason: str, usage: dict | None = None) -> dict:

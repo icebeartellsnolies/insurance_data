@@ -16,7 +16,7 @@ The free plan for `openai/gpt-oss-120b` allows **200,000 tokens per day**, and *
 
 Load tests run with `LLM_MODE=mock`. In this mode the generation service does not call Groq. It waits a fixed time (`LLM_MOCK_LATENCY_SECONDS`, default 1.5 s) and returns a fixed answer. It reports token counts estimated from the prompt, so the dashboards show realistic numbers.
 
-Status: **not implemented yet.** The setting is not in `services/generation/llm.py`. Implement it before the load run and add a test that confirms no network call is made in mock mode.
+Status: **implemented** in `services/generation/llm.py` (`LLM_MODE`, `LLM_MOCK_LATENCY_SECONDS`) and covered by tests in `tests/test_generation_llm.py`. When mock mode is on, the generation service logs a `llm_mock_mode` warning at start-up.
 
 Set it in `.env` for the load run only, and remove it afterwards:
 
