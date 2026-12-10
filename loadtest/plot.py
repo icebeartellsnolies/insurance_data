@@ -36,12 +36,16 @@ def load_stats() -> dict[tuple[int, int], dict]:
         with path.open(encoding="utf-8", newline="") as handle:
             total = next(row for row in csv.DictReader(handle) if row["Name"] == "Aggregated")
         requests = int(total["Request Count"])
+        failures = int(total["Failure Count"])
+        seconds = requests / float(total["Requests/s"]) if requests else 0.0
         runs[(replicas, users)] = {
             "requests": requests,
-            "throughput": float(total["Requests/s"]),
+            # Failed requests return in milliseconds, so only successful ones count as throughput.
+            "throughput": (requests - failures) / seconds if seconds else 0.0,
+            "total_rate": float(total["Requests/s"]),
             "average_ms": float(total["Average Response Time"]),
             "p95_ms": float(total["95%"]),
-            "error_percent": 100 * int(total["Failure Count"]) / requests if requests else 0.0,
+            "error_percent": 100 * failures / requests if requests else 0.0,
         }
     return runs
 
@@ -109,7 +113,7 @@ def speedup_chart(runs: dict, users: int) -> None:
     ax.plot(counts, [runs[(r, users)]["throughput"] / baseline for r in counts],
             marker="o", label="measured")
     ax.plot(counts, [r / base for r in counts], linestyle="--", label="ideal")
-    ax.set(xlabel="Replicas", ylabel=f"Throughput compared with {base} replica(s)",
+    ax.set(xlabel="Replicas", ylabel=f"Successful throughput compared with {base} replica(s)",
            title=f"Speed-up at {users} users")
     ax.set_xticks(counts)
     ax.grid(alpha=0.3)
@@ -118,11 +122,11 @@ def speedup_chart(runs: dict, users: int) -> None:
 
 
 def results_table(runs: dict) -> list[str]:
-    lines = ["| Replicas | Users | Requests | Throughput (req/s) | Average (ms) | P95 (ms) | Errors (%) |",
-             "|---|---|---|---|---|---|---|"]
+    lines = ["| Replicas | Users | Requests | Successful (req/s) | All requests (req/s) | Average (ms) | P95 (ms) | Errors (%) |",
+             "|---|---|---|---|---|---|---|---|"]
     for (replicas, users), r in sorted(runs.items()):
         lines.append(f"| {replicas} | {users} | {r['requests']} | {r['throughput']:.1f} "
-                     f"| {r['average_ms']:.0f} | {r['p95_ms']:.0f} | {r['error_percent']:.1f} |")
+                     f"| {r['total_rate']:.1f} | {r['average_ms']:.0f} | {r['p95_ms']:.0f} | {r['error_percent']:.1f} |")
     return lines
 
 
@@ -174,7 +178,7 @@ def main() -> None:
     resources, spread = load_resources(), load_spread()
     top_users = max(users for _, users in runs)
 
-    line_chart(runs, "throughput", "Requests per second", "Throughput", "throughput.png")
+    line_chart(runs, "throughput", "Successful requests per second", "Throughput (successful requests only)", "throughput.png")
     line_chart(runs, "p95_ms", "P95 latency (ms)", "P95 latency", "p95_latency.png")
     line_chart(runs, "error_percent", "Failed requests (%)", "Error rate", "error_rate.png")
     cpu_chart(resources, top_users)

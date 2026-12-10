@@ -1,0 +1,30 @@
+2026-12-10 11:35:00  Docker sees 12 CPUs and 11.7 GiB of memory
+2026-12-10 11:35:00  === 1 replica(s) of gateway, retrieval, embedding and generation ===
+2026-12-10 11:35:03  index check: 72 points
+2026-12-10 11:35:05  memory in use after start: 1848 MiB
+2026-12-10 11:35:41  --- 1 replica(s), 1 user(s) ---
+2026-12-10 11:38:45  --- 1 replica(s), 10 user(s) ---
+2026-12-10 11:42:00  --- 1 replica(s), 25 user(s) ---
+2026-12-10 11:45:27  --- 1 replica(s), 50 user(s) ---
+2026-12-10 11:48:59  --- 1 replica(s), 100 user(s) ---
+2026-12-10 11:52:32  === 2 replica(s) of gateway, retrieval, embedding and generation ===
+2026-12-10 11:53:10  memory in use after start: 3182 MiB
+2026-12-10 11:53:53  --- 2 replica(s), 1 user(s) ---
+2026-12-10 11:56:57  --- 2 replica(s), 10 user(s) ---
+2026-12-10 12:00:10  --- 2 replica(s), 25 user(s) ---
+2026-12-10 12:03:37  --- 2 replica(s), 50 user(s) ---
+2026-12-10 12:07:10  --- 2 replica(s), 100 user(s) ---
+2026-12-10 12:10:44  === 4 replica(s) of gateway, retrieval, embedding and generation ===
+2026-12-10 12:11:27  memory in use after start: 5663 MiB
+2026-12-10 12:12:27  --- 4 replica(s), 1 user(s) ---
+2026-12-10 12:15:31  --- 4 replica(s), 10 user(s) ---
+2026-12-10 12:18:43  --- 4 replica(s), 25 user(s) ---
+2026-12-10 12:22:10  --- 4 replica(s), 50 user(s) ---
+2026-12-10 18:37:17  NOTE: earlier matrix run was stopped at 4 replicas / 50 users (host low on memory); rerunning 4 replicas at 50 and 100 users
+2026-12-10 18:37:20  Docker sees 12 CPUs and 11.7 GiB of memory
+2026-12-10 18:37:21  === 4 replica(s) of gateway, retrieval, embedding and generation ===
+2026-12-10 18:37:25  index check: 72 points
+2026-12-10 18:37:27  memory in use after start: 5888 MiB
+2026-12-10 18:38:26  --- 4 replica(s), 50 user(s) ---
+2026-12-10 18:42:01  --- 4 replica(s), 100 user(s) ---
+2026-12-10 18:45:35  index check: 72 points
