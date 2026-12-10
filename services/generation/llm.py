@@ -23,6 +23,10 @@ TOTAL_BUDGET_SECONDS = env_float("LLM_TOTAL_BUDGET_SECONDS", 45)  # gateway wait
 # generation replicas set each replica to (plan limit / N). Check the limits in the Groq console.
 TOKENS_PER_MINUTE = env_int("LLM_TOKENS_PER_MINUTE", 6000)
 REQUESTS_PER_MINUTE = env_int("LLM_REQUESTS_PER_MINUTE", 30)
+LLM_MODE = env_str("LLM_MODE", "live")  # "mock" replaces the API call, for load tests
+MOCK_LATENCY_SECONDS = env_float("LLM_MOCK_LATENCY_SECONDS", 1.5)
+if LLM_MODE not in ("live", "mock"):  # a typo must not silently spend real tokens
+    raise ValueError(f"LLM_MODE must be 'live' or 'mock', not {LLM_MODE!r}")
 
 
 class RateLimiter:
@@ -131,10 +135,14 @@ def retry_delay(attempt: int, error: LLMError) -> float:
     return min(wanted, RETRY_MAX_SECONDS)
 
 
+def prompt_tokens(messages: list[dict]) -> int:
+    """Rough prompt size: about 4 characters a token."""
+    return sum(len(str(m.get("content", ""))) for m in messages) // 4
+
+
 def estimate_tokens(messages: list[dict]) -> int:
-    """Rough prompt size (about 4 characters a token) plus the completion we may get back."""
-    prompt_chars = sum(len(str(m.get("content", ""))) for m in messages)
-    return prompt_chars // 4 + MAX_TOKENS
+    """Prompt size plus the completion we may get back."""
+    return prompt_tokens(messages) + MAX_TOKENS
 
 
 def request_once(client: httpx.Client, messages: list[dict]) -> httpx.Response:
@@ -169,8 +177,29 @@ def request_with_retries(client: httpx.Client, messages: list[dict]) -> httpx.Re
     raise AssertionError("unreachable")  # MAX_ATTEMPTS is at least 1
 
 
+FIRST_PASSAGE = re.compile(r"Passage 1 (\[[^\]]+\])")
+
+
+def mock_call(messages: list[dict]) -> tuple[str, dict]:
+    """Stand-in for the API in load tests: wait a fixed time, cite the first passage.
+
+    The wait blocks a worker thread, like a real call, so the service's thread limits
+    behave realistically. The citation keeps the citation cleaner on its normal path.
+    """
+    time.sleep(MOCK_LATENCY_SECONDS)
+    context = str(messages[-1].get("content", "")) if messages else ""
+    first = FIRST_PASSAGE.search(context)
+    answer = "Mock answer for load testing." + (f" {first.group(1)}" if first else "")
+    prompt, completion = prompt_tokens(messages), len(answer) // 4
+    usage = {"prompt_tokens": prompt, "completion_tokens": completion,
+             "total_tokens": prompt + completion}
+    return answer, usage
+
+
 def call_llm(client: httpx.Client, messages: list[dict]) -> tuple[str, dict]:
     """Return (answer text, token usage)."""
+    if LLM_MODE == "mock":  # no key, no rate limiter, no network
+        return mock_call(messages)
     if not API_KEY:
         raise LLMError(503, "GROQ_API_KEY is not set")
     data = request_with_retries(client, messages).json()

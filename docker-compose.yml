@@ -81,6 +81,9 @@ services:
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-0}
       LLM_TOKENS_PER_MINUTE: ${LLM_TOKENS_PER_MINUTE:-6000}
       LLM_REQUESTS_PER_MINUTE: ${LLM_REQUESTS_PER_MINUTE:-30}
+      # "mock" skips the Groq call (load tests only). The key is still required by compose.
+      LLM_MODE: ${LLM_MODE:-live}
+      LLM_MOCK_LATENCY_SECONDS: ${LLM_MOCK_LATENCY_SECONDS:-1.5}
 
   redis:
     image: redis:7-alpine
