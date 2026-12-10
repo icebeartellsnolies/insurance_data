@@ -1,0 +1,521 @@
+{
+  "command": "eval/experiments/retrieval_metrics.py --collection policies_512_0 --top-k 5",
+  "date": "2026-12-10",
+  "collection": "policies_512_0",
+  "top_k": 5,
+  "route_by_policy": true,
+  "chunks_in_collection": {
+    "total": 65,
+    "Domestic Air Travel Insurance Policy": 16,
+    "International Travel Insurance Policy": 22,
+    "Home Insurance Policy": 15,
+    "Motor Insurance Policy (Private Car)": 8,
+    "Personal Accident Insurance Policy": 4
+  },
+  "questions_scored": 55,
+  "metrics": {
+    "recall": 0.855,
+    "precision": 0.319,
+    "mrr": 0.696,
+    "embed_ms": 72.9,
+    "search_ms": 6.8,
+    "context_tokens": 2998
+  },
+  "per_question": [
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 0.2,
+      "id": "Q01",
+      "embed_ms": 61.97371400003249,
+      "search_ms": 14.38815100004831,
+      "context_tokens": 3267
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q02",
+      "embed_ms": 54.09517099997174,
+      "search_ms": 6.063648999997895,
+      "context_tokens": 1801
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 0.2,
+      "id": "Q03",
+      "embed_ms": 46.64656999989347,
+      "search_ms": 6.054472999949212,
+      "context_tokens": 1877
+    },
+    {
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0.0,
+      "id": "Q04",
+      "embed_ms": 63.13260900014939,
+      "search_ms": 5.889249000119889,
+      "context_tokens": 3101
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q05",
+      "embed_ms": 51.88051999994059,
+      "search_ms": 5.111526000064259,
+      "context_tokens": 3166
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q06",
+      "embed_ms": 59.32226599998103,
+      "search_ms": 4.848770000080549,
+      "context_tokens": 3246
+    },
+    {
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0.0,
+      "id": "Q07",
+      "embed_ms": 54.22665499986579,
+      "search_ms": 5.707349999966027,
+      "context_tokens": 3159
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 0.25,
+      "id": "Q08",
+      "embed_ms": 76.34154600009424,
+      "search_ms": 6.180909000022439,
+      "context_tokens": 3165
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q09",
+      "embed_ms": 104.80814400011695,
+      "search_ms": 7.174457000019174,
+      "context_tokens": 3133
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 0.2,
+      "id": "Q10",
+      "embed_ms": 72.63866100015548,
+      "search_ms": 7.013658999994732,
+      "context_tokens": 3092
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q11",
+      "embed_ms": 52.86386600005244,
+      "search_ms": 6.097762000081275,
+      "context_tokens": 3174
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q12",
+      "embed_ms": 67.01930999997785,
+      "search_ms": 5.881527999918035,
+      "context_tokens": 3209
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q13",
+      "embed_ms": 84.37976200002595,
+      "search_ms": 6.08143900012692,
+      "context_tokens": 3181
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q14",
+      "embed_ms": 66.44253200011008,
+      "search_ms": 7.7288900001803995,
+      "context_tokens": 3239
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q15",
+      "embed_ms": 89.71755700008543,
+      "search_ms": 5.884339000203909,
+      "context_tokens": 2999
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q16",
+      "embed_ms": 81.73950599984892,
+      "search_ms": 7.052558999930625,
+      "context_tokens": 3249
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q17",
+      "embed_ms": 76.52829199992084,
+      "search_ms": 6.226001999948494,
+      "context_tokens": 3164
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q18",
+      "embed_ms": 72.60380999991867,
+      "search_ms": 5.632953000031193,
+      "context_tokens": 3220
+    },
+    {
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0.0,
+      "id": "Q19",
+      "embed_ms": 53.249940999876344,
+      "search_ms": 6.234702000028847,
+      "context_tokens": 3123
+    },
+    {
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0.0,
+      "id": "Q20",
+      "embed_ms": 72.45938000005481,
+      "search_ms": 11.08249000003525,
+      "context_tokens": 3271
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q21",
+      "embed_ms": 77.93378999986089,
+      "search_ms": 8.292679999840402,
+      "context_tokens": 3126
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 0.5,
+      "id": "Q22",
+      "embed_ms": 74.25805200000468,
+      "search_ms": 6.26725000006445,
+      "context_tokens": 3135
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q23",
+      "embed_ms": 79.04170200004046,
+      "search_ms": 7.250804000022981,
+      "context_tokens": 3196
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q24",
+      "embed_ms": 54.12568199994894,
+      "search_ms": 5.213494999907198,
+      "context_tokens": 3241
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 0.5,
+      "id": "Q25",
+      "embed_ms": 80.49463400016066,
+      "search_ms": 6.726888000002873,
+      "context_tokens": 3011
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.6,
+      "mrr": 1.0,
+      "id": "Q26",
+      "embed_ms": 72.62236499991559,
+      "search_ms": 6.294372999946063,
+      "context_tokens": 3136
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q27",
+      "embed_ms": 75.06612700012738,
+      "search_ms": 22.512581000000864,
+      "context_tokens": 3264
+    },
+    {
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0.0,
+      "id": "Q28",
+      "embed_ms": 132.5988989999587,
+      "search_ms": 9.21001099982277,
+      "context_tokens": 3202
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q29",
+      "embed_ms": 102.84868400003688,
+      "search_ms": 7.107444999974177,
+      "context_tokens": 2661
+    },
+    {
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0.0,
+      "id": "Q30",
+      "embed_ms": 94.83608000005006,
+      "search_ms": 16.944888000125502,
+      "context_tokens": 2877
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.8,
+      "mrr": 1.0,
+      "id": "Q31",
+      "embed_ms": 64.90904199995384,
+      "search_ms": 6.6045529999883,
+      "context_tokens": 3123
+    },
+    {
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "id": "Q32",
+      "embed_ms": 67.02178599994113,
+      "search_ms": 7.343456999933551,
+      "context_tokens": 3264
+    },
+    {
+      "recall": 0.5,
+      "precision": 0.2,
+      "mrr": 0.5,
+      "id": "Q33",
+      "embed_ms": 69.77711700005784,
+      "search_ms": 6.307343000116816,
+      "context_tokens": 3229
+    },
+    {
+      "recall": 0.5,
+      "precision": 0.2,
+      "mrr": 0.3333333333333333,
+      "id": "Q34",
+      "embed_ms": 56.731922000153645,
+      "search_ms": 5.498323000210803,
+      "context_tokens": 3023
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q35",
+      "embed_ms": 72.33568699984971,
+      "search_ms": 6.086928000058833,
+      "context_tokens": 3246
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q36",
+      "embed_ms": 67.98367300007158,
+      "search_ms": 5.704939999986891,
+      "context_tokens": 2966
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 0.25,
+      "id": "Q37",
+      "embed_ms": 66.49562300003709,
+      "search_ms": 6.779851000146664,
+      "context_tokens": 3282
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q38",
+      "embed_ms": 62.93931599998359,
+      "search_ms": 6.329377999918506,
+      "context_tokens": 3123
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q39",
+      "embed_ms": 58.72416300007899,
+      "search_ms": 6.381126999940534,
+      "context_tokens": 3123
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 0.5,
+      "id": "Q40",
+      "embed_ms": 57.48456299988902,
+      "search_ms": 5.858656000100382,
+      "context_tokens": 3157
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.6,
+      "mrr": 0.5,
+      "id": "Q51",
+      "embed_ms": 90.48572200003946,
+      "search_ms": 4.23823000005541,
+      "context_tokens": 3017
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 0.3333333333333333,
+      "id": "Q52",
+      "embed_ms": 85.43731999998272,
+      "search_ms": 4.9913260002085735,
+      "context_tokens": 3136
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 0.5,
+      "id": "Q53",
+      "embed_ms": 59.69302499988771,
+      "search_ms": 5.266576999929384,
+      "context_tokens": 2982
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q54",
+      "embed_ms": 57.51906599994072,
+      "search_ms": 6.156023999892568,
+      "context_tokens": 3096
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q55",
+      "embed_ms": 61.81722900009845,
+      "search_ms": 4.396940000106042,
+      "context_tokens": 3058
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q56",
+      "embed_ms": 65.12214200006383,
+      "search_ms": 4.480475999798728,
+      "context_tokens": 3020
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.75,
+      "mrr": 1.0,
+      "id": "Q57",
+      "embed_ms": 112.34118100014712,
+      "search_ms": 6.69718299991473,
+      "context_tokens": 2349
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.5,
+      "mrr": 0.5,
+      "id": "Q58",
+      "embed_ms": 84.83304300011696,
+      "search_ms": 6.391956000015853,
+      "context_tokens": 2349
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.75,
+      "mrr": 0.5,
+      "id": "Q59",
+      "embed_ms": 72.8097420001177,
+      "search_ms": 6.1753679999583255,
+      "context_tokens": 2349
+    },
+    {
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0.0,
+      "id": "Q60",
+      "embed_ms": 70.95272300011857,
+      "search_ms": 4.786835999993855,
+      "context_tokens": 2958
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.75,
+      "mrr": 0.5,
+      "id": "Q61",
+      "embed_ms": 69.55999399997381,
+      "search_ms": 6.326215999933993,
+      "context_tokens": 2349
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.6,
+      "mrr": 1.0,
+      "id": "Q62",
+      "embed_ms": 106.0877000002165,
+      "search_ms": 4.922258999840778,
+      "context_tokens": 2816
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.2,
+      "mrr": 1.0,
+      "id": "Q63",
+      "embed_ms": 62.70888400013064,
+      "search_ms": 5.368609000015567,
+      "context_tokens": 2735
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.6,
+      "mrr": 1.0,
+      "id": "Q64",
+      "embed_ms": 88.55920700011666,
+      "search_ms": 4.531613999915862,
+      "context_tokens": 2767
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "id": "Q65",
+      "embed_ms": 69.35524400000759,
+      "search_ms": 4.999960999839459,
+      "context_tokens": 2708
+    }
+  ]
+}
