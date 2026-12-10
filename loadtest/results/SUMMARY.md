@@ -84,7 +84,12 @@ What this shows about scaling on one laptop: extra replicas helped until the mac
 
 ## Live run (separate from the above)
 
-Not run yet.
+5 real questions (Q01 to Q05, simple factual) through the real LLM (`openai/gpt-oss-120b` on Groq), one at a time, 65 s apart, 1 replica of each service. Not comparable with the mock runs above: it measures a single user, not load.
+
+- All 5 returned HTTP 200 and none abstained. No rate-limit errors (HTTP 429) occurred.
+- End-to-end time 1.0 to 1.5 s per question (average 1.3 s). The LLM call took 0.8 to 1.4 s of that; embedding plus search took 0.07 to 0.4 s (the first question was slowest at 0.36 s for embedding, while the model warmed up).
+- Tokens: 5,315 to 6,127 per answer, 28,610 in total (about 14% of the team's 200,000 a day). Details in `live_run.json`.
+- Groq console token counts before and after: not recorded here.
 
 ## Screenshots
 
