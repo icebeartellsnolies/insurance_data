@@ -84,7 +84,7 @@ Sources:
 | Exclusions and limitations | 5 | 5 (Q36 to Q40) |
 | Unanswerable | 5 | 5 (Q41 to Q45) |
 | Irrelevant | 5 | 5 (Q46 to Q50) |
-| Scanned policy | 10 | 15 (Q51 to Q65: Motor 6, Personal Accident 5, Home 4) |
+| Scanned policy | not required (added) | 15 (Q51 to Q65: Motor 6, Personal Accident 5, Home 4) |
 | Total | 50 | 65 |
 
 ## Notes for checking
