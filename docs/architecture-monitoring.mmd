@@ -1,0 +1,30 @@
+flowchart LR
+    grader(["Grader<br/>viewer login"])
+    tunnel["Cloudflare quick tunnel<br/>cloudflared on the host"]
+    grafana["Grafana<br/>4 dashboards<br/>127.0.0.1:3000"]
+
+    subgraph metrics["Metrics"]
+        direction LR
+        prometheus["Prometheus<br/>2 days of data"]
+        statsexp["docker-stats-exporter<br/>CPU and memory"]
+        redisexp["redis-exporter<br/>queue length"]
+    end
+
+    subgraph logs["Logs"]
+        direction LR
+        alloy["Alloy<br/>reads container stdout"]
+        loki["Loki"]
+    end
+
+    proxy["docker-socket-proxy<br/>read-only Docker API"]
+    app["gateway, retrieval, embedding,<br/>generation, ingestion, workers,<br/>Qdrant, Redis"]
+
+    grader --> tunnel --> grafana
+    grafana -->|"PromQL"| prometheus
+    grafana -->|"LogQL"| loki
+    prometheus -->|"scrape /metrics"| app
+    prometheus -->|"scrape"| statsexp
+    prometheus -->|"scrape"| redisexp
+    statsexp --> proxy
+    alloy --> proxy
+    alloy -->|"push logs"| loki

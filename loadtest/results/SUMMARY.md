@@ -93,4 +93,10 @@ What this shows about scaling on one laptop: extra replicas helped until the mac
 
 ## Screenshots
 
-Not taken yet. Grafana time ranges (local time) for the 100-user levels: 1 replica 11:49:30 to 11:52:00, 2 replicas 12:07:40 to 12:10:10, 4 replicas 18:42:30 to 18:45:00.
+Grafana views of the three 100-user runs are in `screenshots/`: one Overview and one Resources and Qdrant image per replica count (`replica-1-grafana-overview.png`, `replica-1-grafana-resources.png`, and the same pair for 2 and 4 replicas). Each shows the measured period in local time on 10 Dec 2026:
+
+| Replicas | Time range |
+|---|---|
+| 1 | 11:49:30 to 11:52:00 |
+| 2 | 12:07:40 to 12:10:10 |
+| 4 | 18:42:30 to 18:45:00 |

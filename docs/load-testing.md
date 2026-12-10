@@ -1,6 +1,6 @@
-# Load testing (Phase 7)
+# Load testing
 
-Owner: Naimah (WP10). This page holds the rules every load run must follow.
+This page holds the rules every load run must follow.
 
 ## Constraint: the Groq daily token budget
 
@@ -33,7 +33,7 @@ Then restart generation with the scale command, so the setting reaches the repli
 3. **Live run (small):** switch to the real LLM for a few questions only, to confirm the real path still works. Stay well under 38 answers.
 4. **After the run:** set `LLM_MODE` back to live, and restart generation.
 
-## Evaluation (Phase 6) and the daily budget
+## Evaluation and the daily budget
 
 The 50-question evaluation needs about 260,000 tokens, which is more than one day allows. Run it over at least two days, or reduce the tokens per question first (lower `TOP_K`, or send fewer or shorter chunks). Do not run the evaluation on the same day as a live demo.
 
